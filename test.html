@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ऑनलाइन क्विज़</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        #quiz-container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+        }
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options label {
+            display: block;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .options label:hover {
+            background-color: #f5f5f5;
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        #submit-btn:hover {
+            background-color: #357ae8;
+        }
+        #results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .result-question {
+            margin-bottom: 15px;
+        }
+        .correct {
+             color: green;
+             font-weight: bold;
+        }
+        .incorrect {
+             color: red;
+             font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-container">
+        <h1>विज्ञान प्रश्नोत्तरी</h1>
+        <form id="quiz-form">
+            </form>
+        <button id="submit-btn">टेस्ट सबमिट करें</button>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        const quizData = [
+            { question: "पौधों में गति का कारण क्या होता है?", options: ["हार्मोन", "तंत्रिका तंत्र", "पाचन तंत्र", "मांसपेशी"], answer: "हार्मोन" },
+            { question: "मानव शरीर का नियंत्रण केन्द्र कौन-सा है?", options: ["रीढ़ की हड्डी", "मस्तिष्क", "हृदय", "आँख"], answer: "मस्तिष्क" },
+            { question: "मस्तिष्क को सुरक्षा किससे मिलती है?", options: ["खोपड़ी", "पसली", "रीढ़", "छाती"], answer: "खोपड़ी" },
+            { question: "रिफ्लेक्स क्रिया का नियंत्रण कहाँ होता है?", options: ["मस्तिष्क", "रीढ़ की हड्डी", "नसें", "आँख"], answer: "रीढ़ की हड्डी" },
+            { question: "ऐड्रेनालाईन हार्मोन का स्त्राव किस ग्रंथि से होता है?", options: ["अग्न्याशय", "अधिवृक्क", "पिट्यूटरी", "थायरॉयड"], answer: "अधिवृक्क" },
+            { question: "'फाइट ऑर फ्लाइट' हार्मोन कौन-सा है?", options: ["इंसुलिन", "ऐड्रेनालाईन", "थायरॉक्सिन", "ग्रोथ हार्मोन"], answer: "ऐड्रेनालाईन" },
+            { question: "तंत्रिका कोशिका का कार्य क्या है?", options: ["श्वसन", "संदेश का संचार", "पाचन", "संचलन"], answer: "संदेश का संचार" },
+            { question: "मानव मस्तिष्क का कौन-सा भाग संतुलन बनाता है?", options: ["सेरेब्रम", "मेडुला", "सेरीबेलम", "पोंस"], answer: "सेरीबेलम" },
+            { question: "पौधों में प्रकाश की ओर झुकाव को क्या कहते हैं?", options: ["हाइड्रोट्रोपिज्म", "जियोट्रोपिज्म", "फोटोट्रोपिज्म", "थिग्मोट्रोपिज्म"], answer: "फोटोट्रोपिज्म" },
+            { question: "थायरॉयड ग्रंथि से कौन-सा हार्मोन स्रावित होता है?", options: ["थायरॉक्सिन", "इंसुलिन", "एड्रेनालिन", "ग्लूकागन"], answer: "थायरॉक्सिन" },
+            { question: "अलैंगिक प्रजनन में संतति कैसी होती है?", options: ["भिन्न", "समान", "मिश्रित", "अलग-अलग"], answer: "समान" },
+            { question: "यीस्ट किस प्रकार प्रजनन करता है?", options: ["द्विखण्डन", "कलिका (Budding)", "बीजाणु", "लैंगिक"], answer: "कलिका (Budding)" },
+            { question: "स्पोर्स (बीजाणु) कहाँ बनते हैं?", options: ["माइक्रोस्कोप", "स्पोरेंजियम", "अंडाशय", "शुक्राणु"], answer: "स्पोरेंजियम" },
+            { question: "क्लोन शब्द का अर्थ है –", options: ["विविध जीव", "आनुवंशिक रूप से समान जीव", "रासायनिक यौगिक", "कोशिका विभाजन"], answer: "आनुवंशिक रूप से समान जीव" },
+            { question: "कुकुरमुत्ता किससे प्रजनन करता है?", options: ["बीज", "बीजाणु", "फूल", "तना"], answer: "बीजाणु" },
+            { question: "द्विखण्डन का उदाहरण है –", options: ["अमीबा", "हाइड्रा", "फफूंद", "कवक"], answer: "अमीबा" },
+            { question: "फूलों में नर जननांग को क्या कहते हैं?", options: ["वर्तिकाग्र", "अंडाशय", "पुंकेसर", "अंडप"], answer: "पुंकेसर" },
+            { question: "मानव में अंडोत्सर्जन किस अंग में होता है?", options: ["गर्भाशय", "अंडाशय", "फेलोपियन ट्यूब", "यूट्रस"], answer: "अंडाशय" },
+            { question: "गर्भनिरोधक का प्रमुख उद्देश्य क्या है?", options: ["बच्चों की वृद्धि", "संतति का नियंत्रण", "रोग बढ़ाना", "कोशिका विभाजन रोकना"], answer: "संतति का नियंत्रण" },
+            { question: "लैंगिक प्रजनन में विविधता किस कारण होती है?", options: ["कोशिका विभाजन", "पुनर्संयोजन", "श्वसन", "प्रकाश संश्लेषण"], answer: "पुनर्संयोजन" },
+            { question: "श्वसन क्रिया कहाँ होती है?", options: ["माइटोकॉन्ड्रिया", "गॉल्जी बॉडी", "नाभिक", "राइबोसोम"], answer: "माइटोकॉन्ड्रिया" },
+            { question: "पाचन क्रिया की शुरुआत कहाँ होती है?", options: ["आमाशय", "छोटी आँत", "मुख", "यकृत"], answer: "मुख" },
+            { question: "अम्लीय रस का स्त्राव कौन करता है?", options: ["यकृत", "अग्न्याशय", "आमाशय", "गुर्दा"], answer: "आमाशय" },
+            { question: "रुधिर का तरल भाग कहलाता है –", options: ["प्लेटलेट", "प्लाज्मा", "लसीका", "रक्त कोशिका"], answer: "प्लाज्मा" },
+            { question: "मनुष्य के हृदय में कितने कक्ष होते हैं?", options: ["2", "3", "4", "5"], answer: "4" },
+            { question: "ऑक्सीजन का परिवहन किससे होता है?", options: ["ल्यूकोसाइट", "हीमोग्लोबिन", "प्लेटलेट", "प्लाज्मा"], answer: "हीमोग्लोबिन" },
+            { question: "मूत्र का निर्माण होता है –", options: ["हृदय", "गुर्दा", "फेफड़ा", "आमाशय"], answer: "गुर्दा" },
+            { question: "प्रकाश संश्लेषण की प्रक्रिया कहाँ होती है?", options: ["माइटोकॉन्ड्रिया", "क्लोरोप्लास्ट", "राइबोसोम", "कोशिका झिल्ली"], answer: "क्लोरोप्लास्ट" },
+            { question: "हृदय की धड़कन नियंत्रित करता है –", options: ["सेरेब्रम", "मेडुला", "हाइपोथैलेमस", "यकृत"], answer: "मेडुला" },
+            { question: "पादपों में भोजन का परिवहन होता है –", options: ["जाइलम", "फ्लोएम", "कॉर्टेक्स", "रूट कैप"], answer: "फ्लोएम" },
+            { question: "धातु की विशेषता है –", options: ["आघातवर्ध्यता", "तन्यता", "चमक", "उपरोक्त सभी"], answer: "उपरोक्त सभी" },
+            { question: "सबसे हल्की धातु है –", options: ["लोहा", "सोडियम", "पोटैशियम", "लिथियम"], answer: "लिथियम" },
+            { question: "अधातु का उदाहरण है –", options: ["सल्फर", "लोहा", "सोना", "एल्युमिनियम"], answer: "सल्फर" },
+            { question: "धातु + अम्ल → ?", options: ["नमक + हाइड्रोजन गैस", "नमक + ऑक्सीजन", "अम्ल + पानी", "लवण + CO₂"], answer: "नमक + हाइड्रोजन गैस" },
+            { question: "कौन-सा अधातु विद्युत का सुचालक है?", options: ["सल्फर", "आयोडीन", "ग्रेफाइट", "फॉस्फोरस"], answer: "ग्रेफाइट" },
+            { question: "लोहे पर जंग किस कारण से लगती है?", options: ["अम्ल", "ऑक्सीजन व नमी", "धूप", "लवण"], answer: "ऑक्सीजन व नमी" },
+            { question: "सोडियम को किसमें रखा जाता है?", options: ["जल", "मिट्टी का तेल", "वायु", "अम्ल"], answer: "मिट्टी का तेल" },
+            { question: "कौन-सा धातु शरीर में रक्त निर्माण के लिए आवश्यक है?", options: ["सोडियम", "पोटैशियम", "लोहा", "जिंक"], answer: "लोहा" },
+            { question: "पीतल मिश्र धातु है –", options: ["तांबा + जस्ता", "तांबा + टिन", "एल्युमिनियम + लोहा", "सोना + चाँदी"], answer: "तांबा + जस्ता" },
+            { question: "चाँदी का रासायनिक प्रतीक है –", options: ["Au", "Ag", "Al", "Sn"], answer: "Ag" },
+            { question: "नींबू में कौन-सा अम्ल होता है?", options: ["लैक्टिक", "साइट्रिक", "टार्टरिक", "हाइड्रोक्लोरिक"], answer: "साइट्रिक" },
+            { question: "HCl अम्ल का प्रयोग कहाँ होता है?", options: ["साबुन निर्माण", "रंगाई", "सफाई", "काँच"], answer: "सफाई" },
+            { question: "सोडियम हाइड्रॉक्साइड है –", options: ["अम्ल", "क्षार", "लवण", "गैस"], answer: "क्षार" },
+            { question: "बेकिंग सोडा का सूत्र है –", options: ["Na₂CO₃", "NaHCO₃", "CaCO₃", "NaCl"], answer: "NaHCO₃" },
+            { question: "NaCl कहलाता है –", options: ["कॉमन साल्ट", "वाशिंग सोडा", "लाइम स्टोन", "जिप्सम"], answer: "कॉमन साल्ट" },
+            { question: "साबुन किससे बनता है?", options: ["वसा + अम्ल", "वसा + क्षार", "लवण + जल", "अम्ल + धातु"], answer: "वसा + क्षार" },
+            { question: "pH का पूर्ण रूप है –", options: ["पॉवर ऑफ हाइड्रोजन", "पोटेंशियल ऑफ हीलियम", "पॉवर ऑफ हीट", "प्रोडक्ट ऑफ हाइड्रोजन"], answer: "पॉवर ऑफ हाइड्रोजन" },
+            { question: "दही में पाया जाने वाला अम्ल है –", options: ["लैक्टिक अम्ल", "साइट्रिक अम्ल", "टार्टरिक अम्ल", "फॉर्मिक अम्ल"], answer: "लैक्टिक अम्ल" },
+            { question: "अम्ल का स्वाद कैसा होता है?", options: ["मीठा", "कड़वा", "खट्टा", "नमकीन"], answer: "खट्टा" },
+            { question: "अम्ल + क्षार → ?", options: ["नमक + पानी", "अम्ल + नमक", "क्षार + ऑक्सीजन", "हाइड्रोजन + नमक"], answer: "नमक + पानी" },
+            { question: "नेत्र में प्रकाश किस पर गिरता है?", options: ["पुतली", "लेंस", "रेटिना", "कॉर्निया"], answer: "रेटिना" },
+            { question: "मानव नेत्र का फोकस किससे बदलता है?", options: ["लेंस की मोटाई से", "कॉर्निया से", "रेटिना से", "पुतली से"], answer: "लेंस की मोटाई से" },
+            { question: "सामान्य दृष्टि की सीमा है –", options: ["10 सेमी – 10 मीटर", "25 सेमी – ∞", "50 सेमी – ∞", "100 सेमी – ∞"], answer: "25 सेमी – ∞" },
+            { question: "दूरदृष्टि दोष को ठीक किया जाता है –", options: ["अवतल लेंस से", "उत्तल लेंस से", "अवतल दर्पण से", "उत्तल दर्पण से"], answer: "उत्तल लेंस से" },
+            { question: "निकटदृष्टि दोष को ठीक किया जाता है –", options: ["अवतल लेंस से", "उत्तल लेंस से", "उत्तल दर्पण से", "अवतल दर्पण से"], answer: "अवतल लेंस से" },
+            { question: "नेत्र का पारदर्शी भाग है –", options: ["पुतली", "कॉर्निया", "रेटिना", "लेंस"], answer: "कॉर्निया" },
+            { question: "नेत्र का रंगीन भाग कहलाता है –", options: ["पुतली", "आईरिस", "लेंस", "कॉर्निया"], answer: "आईरिस" },
+            { question: "आँख के दोष किसके कारण होते हैं?", options: ["लेंस की आकृति", "कॉर्निया का आकार", "रेटिना की स्थिति", "सभी"], answer: "सभी" },
+            { question: "अंधत्व किस कारण होता है?", options: ["कॉर्निया की क्षति", "लेंस का धुंधला होना", "नस की क्षति", "सभी"], answer: "सभी" },
+            { question: "आँख में बनी छवि होती है –", options: ["सीधी और बड़ी", "उल्टी और वास्तविक", "आभासी और छोटी", "वास्तविक और सीधी"], answer: "उल्टी और वास्तविक" },
+            { question: "विद्युत धारा की इकाई है –", options: ["वोल्ट", "ओम", "एम्पियर", "वॉट"], answer: "एम्पियर" },
+            { question: "ओम का नियम है –", options: ["V = IR", "P = VI", "V = I/R", "R = V/I"], answer: "V = IR" },
+            { question: "विभवान्तर की इकाई है –", options: ["जूल", "वोल्ट", "ओम", "वॉट"], answer: "वोल्ट" },
+            { question: "प्रतिरोध की SI इकाई है –", options: ["वोल्ट", "एम्पियर", "ओम", "वॉट"], answer: "ओम" },
+            { question: "विद्युत शक्ति का सूत्र है –", options: ["P = VI", "P = IR", "P = V/I", "P = I/R"], answer: "P = VI" },
+            { question: "समान्तर जुड़ाव में –", options: ["धारा विभाजित होती है", "विभवान्तर समान रहता है", "प्रतिरोध बढ़ता है", "दोनों A और B"], answer: "दोनों A और B" },
+            { question: "श्रृंखला जुड़ाव में –", options: ["धारा समान रहती है", "विभवान्तर समान रहता है", "धारा विभाजित होती है", "शक्ति बढ़ती है"], answer: "धारा समान रहती है" },
+            { question: "1 किलोवाट-घंटा = ?", options: ["1000 जूल", "3600 जूल", "3.6 × 10⁶ जूल", "100 जूल"], answer: "3.6 × 10⁶ जूल" },
+            { question: "फ्यूज का प्रयोग किसलिए होता है?", options: ["धारा बढ़ाने के लिए", "धारा रोकने के लिए", "ओवरलोड से सुरक्षा के लिए", "विभवान्तर मापने के लिए"], answer: "ओवरलोड से सुरक्षा के लिए" },
+            { question: "विद्युत धारा बहती है –", options: ["प्रोटॉन से", "इलेक्ट्रॉन से", "न्यूट्रॉन से", "सभी"], answer: "इलेक्ट्रॉन से" },
+            { question: "परावर्तन का नियम है –", options: ["आपतन कोण = परावर्तन कोण", "आपतन कोण = अपवर्तन कोण", "परावर्तन = अपवर्तन", "कोण = 90°"], answer: "आपतन कोण = परावर्तन कोण" },
+            { question: "समतल दर्पण में बनी छवि होती है –", options: ["वास्तविक", "आभासी", "उल्टी", "बड़ी"], answer: "आभासी" },
+            { question: "उत्तल दर्पण में बनी छवि होती है –", options: ["वास्तविक", "आभासी, सीधी, छोटी", "उल्टी", "बड़ी"], answer: "आभासी, सीधी, छोटी" },
+            { question: "अवतल दर्पण का उपयोग कहाँ होता है?", options: ["वाहन का शीशा", "दाढ़ी बनाने में", "चश्मा", "सूक्ष्मदर्शी"], answer: "दाढ़ी बनाने में" },
+            { question: "प्रकाश का वेग निर्वात में है –", options: ["3 × 10⁵ km/s", "3 × 10⁸ m/s", "3 × 10⁶ m/s", "3 × 10⁴ m/s"], answer: "3 × 10⁸ m/s" },
+            { question: "अपवर्तन किस कारण होता है?", options: ["माध्यम बदलने से वेग बदलना", "रंग बदलना", "चमक बदलना", "तरंगदैर्घ्य बदलना"], answer: "माध्यम बदलने से वेग बदलना" }
+        ];
+
+        const quizForm = document.getElementById('quiz-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results');
+
+        function loadQuiz() {
+            let quizHTML = '';
+            quizData.forEach((q, index) => {
+                quizHTML += `
+                    <div class="question-block">
+                        <p class="question">${index + 1}. ${q.question}</p>
+                        <div class="options">
+                `;
+                q.options.forEach(option => {
+                    quizHTML += `
+                        <label>
+                            <input type="radio" name="question${index}" value="${option}">
+                            ${option}
+                        </label>
+                    `;
+                });
+                quizHTML += `</div></div>`;
+            });
+            quizForm.innerHTML = quizHTML;
+        }
+
+        function showResults() {
+            let score = 0;
+            let resultsHTML = '<h2>परिणाम</h2>';
+            quizData.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                resultsHTML += `<div class="result-question"><strong>प्रश्न ${index + 1}:</strong> ${q.question}<br>`;
+                
+                if (selectedOption) {
+                    if (selectedOption.value === q.answer) {
+                        score++;
+                        resultsHTML += `<span class="correct">आपका उत्तर: ${selectedOption.value} (सही)</span>`;
+                    } else {
+                        resultsHTML += `<span class="incorrect">आपका उत्तर: ${selectedOption.value} (गलत)</span><br>`;
+                        resultsHTML += `<span class="correct">सही उत्तर: ${q.answer}</span>`;
+                    }
+                } else {
+                    resultsHTML += `<span class="incorrect">आपने कोई उत्तर नहीं दिया।</span><br>`;
+                    resultsHTML += `<span class="correct">सही उत्तर: ${q.answer}</span>`;
+                }
+                resultsHTML += `</div>`;
+            });
+            resultsContainer.innerHTML = `<h3>आपका स्कोर: ${score}/${quizData.length}</h3>` + resultsHTML;
+            submitBtn.style.display = 'none'; // सबमिट बटन छिपाएं
+        }
+
+        submitBtn.addEventListener('click', showResults);
+        loadQuiz();
+    </script>
+</body>
+</html>
